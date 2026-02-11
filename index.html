@@ -1,0 +1,2060 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fan Performance 101 - Loren Cook VR Training</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Source+Sans+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --cook-red: #B31B1B;
+            --cook-red-dark: #8a1515;
+            --cook-red-light: #d42020;
+            --bg-primary: #0a0a0a;
+            --bg-secondary: #141414;
+            --bg-tertiary: #1e1e1e;
+            --bg-card: #181818;
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0a0;
+            --text-muted: #5a5a5a;
+            --border-color: #2a2a2a;
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --info: #3b82f6;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Source Sans Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Main Layout */
+        .app-container {
+            display: grid;
+            grid-template-columns: 280px 1fr 340px;
+            grid-template-rows: 60px 1fr;
+            min-height: 100vh;
+            width: 100%;
+        }
+
+        /* Header */
+        .header {
+            grid-column: 1 / -1;
+            background: linear-gradient(180deg, var(--bg-secondary) 0%, var(--bg-primary) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            border-bottom: 2px solid var(--cook-red);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .logo-icon {
+            width: 36px;
+            height: 36px;
+            flex-shrink: 0;
+        }
+
+        .logo-icon svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .logo-text {
+            font-family: 'Oswald', sans-serif;
+            font-size: clamp(20px, 3vw, 28px);
+            font-weight: 700;
+            color: var(--cook-red);
+            letter-spacing: 2px;
+        }
+
+        .app-title {
+            font-family: 'Oswald', sans-serif;
+            font-size: clamp(10px, 1.5vw, 14px);
+            font-weight: 500;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            padding-left: 12px;
+            border-left: 2px solid var(--border-color);
+            white-space: nowrap;
+        }
+
+        .header-status {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            background: var(--bg-tertiary);
+            border-radius: 4px;
+            border: 1px solid var(--border-color);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--text-muted);
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+        }
+
+        .status-dot.active {
+            background: var(--success);
+            box-shadow: 0 0 10px var(--success);
+        }
+
+        .status-label {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Panels */
+        .left-panel, .right-panel {
+            background: var(--bg-secondary);
+            overflow-y: auto;
+            padding: 12px;
+        }
+
+        .left-panel {
+            border-right: 1px solid var(--border-color);
+        }
+
+        .right-panel {
+            border-left: 1px solid var(--border-color);
+        }
+
+        /* Center Viewport */
+        .viewport {
+            background: var(--bg-primary);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .viewport-main {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            background: 
+                radial-gradient(ellipse at 40% 40%, rgba(20, 20, 20, 1) 0%, transparent 60%),
+                linear-gradient(180deg, var(--bg-primary) 0%, #0f0f0f 100%);
+            padding: 20px;
+        }
+
+        /* Panel Sections */
+        .panel-section {
+            margin-bottom: 14px;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .section-header::before {
+            content: '';
+            width: 3px;
+            height: 12px;
+            background: var(--cook-red);
+            border-radius: 2px;
+            flex-shrink: 0;
+        }
+
+        .section-title {
+            font-family: 'Oswald', sans-serif;
+            font-size: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--text-secondary);
+        }
+
+        /* Data Grid */
+        .data-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 6px;
+        }
+
+        .data-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .data-card-label {
+            font-size: 8px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 2px;
+        }
+
+        .data-card-value {
+            font-family: 'Oswald', sans-serif;
+            font-size: clamp(16px, 2vw, 20px);
+            font-weight: 600;
+            line-height: 1;
+        }
+
+        .data-card-unit {
+            font-size: 9px;
+            color: var(--text-muted);
+            margin-left: 2px;
+        }
+
+        .data-card.airflow .data-card-value { color: #ef4444; }
+        .data-card.pressure .data-card-value { color: #22c55e; }
+        .data-card.velocity .data-card-value { color: #3b82f6; }
+        .data-card.rpm .data-card-value { color: #f59e0b; }
+        .data-card.bhp .data-card-value { color: #a855f7; }
+        .data-card.mhp .data-card-value { color: #06b6d4; }
+
+        /* Cost Section */
+        .cost-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 10px;
+        }
+
+        .cost-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 5px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .cost-row:last-child {
+            border-bottom: none;
+        }
+
+        .cost-label {
+            font-size: 10px;
+            color: var(--text-secondary);
+        }
+
+        .cost-value {
+            font-family: 'Oswald', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .cost-value.savings { color: var(--success); }
+        .cost-value.cost { color: #ef4444; }
+
+        .payback-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            background: rgba(34, 197, 94, 0.2);
+            border: 1px solid var(--success);
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--success);
+        }
+
+        .payback-badge.negative {
+            background: rgba(239, 68, 68, 0.2);
+            border-color: #ef4444;
+            color: #ef4444;
+        }
+
+        /* Controls */
+        .power-btn {
+            width: 100%;
+            padding: 12px;
+            background: var(--bg-tertiary);
+            border: 2px solid var(--border-color);
+            border-radius: 6px;
+            color: var(--text-primary);
+            font-family: 'Oswald', sans-serif;
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .power-btn:hover {
+            border-color: var(--cook-red);
+        }
+
+        .power-btn.active {
+            background: var(--cook-red);
+            border-color: var(--cook-red-light);
+            box-shadow: 0 0 15px rgba(179, 27, 27, 0.4);
+        }
+
+        .power-btn svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        /* Slider */
+        .slider-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 10px;
+        }
+
+        .slider-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .slider-label {
+            font-size: 10px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .slider-value {
+            font-family: 'Oswald', sans-serif;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--cook-red);
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 6px;
+            background: var(--bg-tertiary);
+            border-radius: 3px;
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            background: var(--cook-red);
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(179, 27, 27, 0.5);
+        }
+
+        .slider-marks {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 4px;
+            font-size: 8px;
+            color: var(--text-muted);
+        }
+
+        /* Toggles */
+        .toggle-list {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .toggle-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 10px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .toggle-item:hover {
+            border-color: var(--cook-red);
+        }
+
+        .toggle-item.active {
+            background: rgba(179, 27, 27, 0.15);
+            border-color: var(--cook-red);
+        }
+
+        .toggle-item-label {
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .toggle-switch {
+            width: 32px;
+            height: 18px;
+            background: var(--bg-tertiary);
+            border-radius: 9px;
+            position: relative;
+            transition: background 0.3s ease;
+            flex-shrink: 0;
+        }
+
+        .toggle-item.active .toggle-switch {
+            background: var(--cook-red);
+        }
+
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            background: white;
+            border-radius: 50%;
+            top: 2px;
+            left: 2px;
+            transition: transform 0.3s ease;
+        }
+
+        .toggle-item.active .toggle-switch::after {
+            transform: translateX(14px);
+        }
+
+        /* Fitting Grid */
+        .fitting-scroll {
+            max-height: 240px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .fitting-scroll::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .fitting-scroll::-webkit-scrollbar-track {
+            background: var(--bg-primary);
+        }
+
+        .fitting-scroll::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 2px;
+        }
+
+        .fitting-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 5px;
+        }
+
+        .fitting-card {
+            padding: 6px;
+            background: var(--bg-card);
+            border: 2px solid var(--border-color);
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+        }
+
+        .fitting-card:hover {
+            border-color: var(--cook-red);
+        }
+
+        .fitting-card.selected {
+            border-color: var(--cook-red);
+            background: rgba(179, 27, 27, 0.2);
+        }
+
+        .fitting-card-icon {
+            width: 36px;
+            height: 36px;
+            margin: 0 auto 4px;
+            background: var(--bg-tertiary);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .fitting-card-icon svg {
+            width: 24px;
+            height: 24px;
+            fill: var(--text-secondary);
+        }
+
+        .fitting-card.selected .fitting-card-icon svg {
+            fill: var(--cook-red);
+        }
+
+        .fitting-card-name {
+            font-size: 8px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            line-height: 1.2;
+        }
+
+        .fitting-card.selected .fitting-card-name {
+            color: var(--text-primary);
+        }
+
+        .fitting-card-id {
+            font-size: 7px;
+            color: var(--cook-red);
+            margin-top: 1px;
+        }
+
+        /* Duct Visualization */
+        .duct-system {
+            position: relative;
+            width: 100%;
+            max-width: 700px;
+            height: 280px;
+        }
+
+        .duct-base {
+            position: absolute;
+            left: 15%;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 55%;
+            height: 100px;
+            background: linear-gradient(180deg, #2a2a2a 0%, #1a1a1a 50%, #0f0f0f 100%);
+            border: 2px solid #3a3a3a;
+            border-radius: 4px;
+            box-shadow: inset 0 2px 8px rgba(0,0,0,0.5), 0 8px 30px rgba(0,0,0,0.5);
+        }
+
+        .duct-label {
+            position: absolute;
+            bottom: -24px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 9px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            white-space: nowrap;
+        }
+
+        .fan-housing {
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 90px;
+            height: 120px;
+            background: linear-gradient(90deg, #1a1a1a 0%, #252525 50%, #1a1a1a 100%);
+            border: 2px solid #3a3a3a;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .fan-blade {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: conic-gradient(
+                from 0deg,
+                #333 0deg, #555 30deg,
+                #333 30deg, #555 60deg,
+                #333 60deg, #555 90deg,
+                #333 90deg, #555 120deg,
+                #333 120deg, #555 150deg,
+                #333 150deg, #555 180deg,
+                #333 180deg, #555 210deg,
+                #333 210deg, #555 240deg,
+                #333 240deg, #555 270deg,
+                #333 270deg, #555 300deg,
+                #333 300deg, #555 330deg,
+                #333 330deg, #555 360deg
+            );
+            border: 2px solid #444;
+            box-shadow: inset 0 0 15px rgba(0,0,0,0.8);
+        }
+
+        .fan-blade.spinning {
+            animation: spin 0.5s linear infinite;
+        }
+
+        .fan-blade.slow { animation-duration: 1s; }
+        .fan-blade.fast { animation-duration: 0.2s; }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .fan-center {
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            background: #222;
+            border-radius: 50%;
+            border: 2px solid #444;
+        }
+
+        /* Fitting Area */
+        .fitting-area {
+            position: absolute;
+            right: 5%;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 130px;
+            height: 130px;
+        }
+
+        .fitting-visual {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            display: none;
+        }
+
+        .fitting-visual.active {
+            display: block;
+        }
+
+        .fitting-straight {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            transform: translateY(-50%);
+            width: 120px;
+            height: 100px;
+            background: linear-gradient(180deg, #2a2a2a 0%, #1a1a1a 50%, #0f0f0f 100%);
+            border: 2px solid #3a3a3a;
+            border-left: none;
+            border-radius: 0 4px 4px 0;
+        }
+
+        .fitting-elbow {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            transform: translateY(-50%);
+            width: 100px;
+            height: 100px;
+        }
+
+        .elbow-h {
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 60px;
+            height: 100px;
+            background: linear-gradient(180deg, #2a2a2a 0%, #1a1a1a 50%, #0f0f0f 100%);
+            border: 2px solid #3a3a3a;
+            border-left: none;
+        }
+
+        .elbow-v {
+            position: absolute;
+            right: 0;
+            top: -50px;
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(90deg, #2a2a2a 0%, #1a1a1a 50%, #0f0f0f 100%);
+            border: 2px solid #3a3a3a;
+            border-bottom: none;
+        }
+
+        .elbow-corner {
+            position: absolute;
+            right: 0;
+            top: 0;
+            width: 60px;
+            height: 50px;
+            background: linear-gradient(135deg, #2a2a2a 0%, #1a1a1a 100%);
+            border: 2px solid #3a3a3a;
+            border-left: none;
+            border-bottom: none;
+        }
+
+        .elbow-corner.radius {
+            border-radius: 0 40px 0 0;
+        }
+
+        .vanes-lines {
+            position: absolute;
+            left: 35px;
+            top: 15px;
+            width: 45px;
+            height: 45px;
+            transform: rotate(-45deg);
+        }
+
+        .vane-line {
+            position: absolute;
+            width: 35px;
+            height: 2px;
+            background: #555;
+        }
+
+        .vane-line:nth-child(1) { top: 8px; }
+        .vane-line:nth-child(2) { top: 18px; }
+        .vane-line:nth-child(3) { top: 28px; }
+
+        /* 5: Long Radius */
+        .elbow-corner.radius-long {
+            border-radius: 0 80px 0 0 !important;
+        }
+
+        .fitting-elbow.long-radius {
+            width: 120px;
+        }
+
+        .fitting-elbow.long-radius .elbow-v {
+            top: -60px;
+            height: 110px;
+        }
+
+        /* 6: Square Throat */
+        .elbow-h.narrow {
+            height: 70px !important;
+        }
+
+        .elbow-corner.sharp {
+            border-radius: 0 !important;
+            background: linear-gradient(135deg, #2a2a2a 0%, #151515 100%);
+        }
+
+        /* 7: Bevel Throat */
+        .elbow-corner.bevel {
+            border-radius: 0 !important;
+            clip-path: polygon(0 100%, 100% 0, 100% 100%);
+            background: linear-gradient(135deg, #2a2a2a 0%, #1a1a1a 100%);
+        }
+
+        /* 8: Double Elbow S */
+        .fitting-double-s {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            transform: translateY(-50%);
+            width: 130px;
+            height: 140px;
+        }
+
+        .double-h1 {
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 40px;
+            height: 100px;
+            background: linear-gradient(180deg, #2a2a2a 0%, #1a1a1a 50%, #0f0f0f 100%);
+            border: 2px solid #3a3a3a;
+            border-left: none;
+        }
+
+        .double-corner1 {
+            position: absolute;
+            left: 38px;
+            top: 10px;
+            width: 30px;
+            height: 40px;
+            background: linear-gradient(135deg, #2a2a2a 0%, #1a1a1a 100%);
+            border: 2px solid #3a3a3a;
+            border-left: none;
+            border-bottom: none;
+        }
+
+        .double-mid {
+            position: absolute;
+            left: 65px;
+            top: -20px;
+            width: 100px;
+            height: 50px;
+            background: linear-gradient(90deg, #2a2a2a 0%, #1a1a1a 50%, #0f0f0f 100%);
+            border: 2px solid #3a3a3a;
+            border-bottom: none;
+            transform: rotate(-10deg);
+        }
+
+        .double-corner2 {
+            position: absolute;
+            right: 0;
+            top: -40px;
+            width: 30px;
+            height: 40px;
+            background: linear-gradient(135deg, #2a2a2a 0%, #1a1a1a 100%);
+            border: 2px solid #3a3a3a;
+            border-left: none;
+            border-top: none;
+        }
+
+        .double-h2 {
+            position: absolute;
+            right: -20px;
+            top: -70px;
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(180deg, #2a2a2a 0%, #1a1a1a 50%, #0f0f0f 100%);
+            border: 2px solid #3a3a3a;
+        }
+
+        /* 9: Double Elbow Z */
+        .fitting-double-z {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            transform: translateY(-50%);
+            width: 130px;
+            height: 180px;
+        }
+
+        .fitting-double-z .double-h1 {
+            top: 70%;
+        }
+
+        .fitting-double-z .double-corner1 {
+            top: auto;
+            bottom: 20px;
+            left: 38px;
+        }
+
+        .double-v {
+            position: absolute;
+            left: 65px;
+            top: 20px;
+            width: 50px;
+            height: 100px;
+            background: linear-gradient(90deg, #2a2a2a 0%, #1a1a1a 50%, #0f0f0f 100%);
+            border: 2px solid #3a3a3a;
+        }
+
+        .double-corner2-z {
+            position: absolute;
+            right: 15px;
+            top: 0;
+            width: 35px;
+            height: 35px;
+            background: linear-gradient(135deg, #2a2a2a 0%, #1a1a1a 100%);
+            border: 2px solid #3a3a3a;
+            border-left: none;
+            border-bottom: none;
+        }
+
+        .fitting-double-z .double-h2 {
+            right: -30px;
+            top: -30px;
+            width: 60px;
+            height: 50px;
+        }
+
+        /* 10: Bull Head Tee */
+        .fitting-tee {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            transform: translateY(-50%);
+            width: 120px;
+            height: 160px;
+        }
+
+        .tee-main {
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 80px;
+            height: 100px;
+            background: linear-gradient(180deg, #2a2a2a 0%, #1a1a1a 50%, #0f0f0f 100%);
+            border: 2px solid #3a3a3a;
+            border-left: none;
+        }
+
+        .tee-branch-up {
+            position: absolute;
+            right: 0;
+            top: 0;
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(90deg, #2a2a2a 0%, #1a1a1a 50%, #0f0f0f 100%);
+            border: 2px solid #3a3a3a;
+            border-bottom: none;
+        }
+
+        .tee-branch-down {
+            position: absolute;
+            right: 0;
+            bottom: 0;
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(90deg, #2a2a2a 0%, #1a1a1a 50%, #0f0f0f 100%);
+            border: 2px solid #3a3a3a;
+            border-top: none;
+        }
+
+        /* 11: Flex Straight */
+        .fitting-flex {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            transform: translateY(-50%);
+            width: 120px;
+            height: 100px;
+        }
+
+        .flex-body {
+            width: 100%;
+            height: 100%;
+            background: 
+                repeating-linear-gradient(
+                    90deg,
+                    #333 0px,
+                    #333 8px,
+                    #222 8px,
+                    #222 16px
+                );
+            border: 2px solid #3a3a3a;
+            border-left: none;
+            border-radius: 0 10px 10px 0;
+        }
+
+        /* 12: Flex Kinked */
+        .fitting-flex-kinked {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            transform: translateY(-50%);
+            width: 120px;
+            height: 120px;
+        }
+
+        .flex-body-kinked {
+            width: 100%;
+            height: 100%;
+            background: 
+                repeating-linear-gradient(
+                    90deg,
+                    #333 0px,
+                    #333 6px,
+                    #222 6px,
+                    #222 12px
+                );
+            border: 2px solid #3a3a3a;
+            border-left: none;
+            border-radius: 0 20px 20px 0;
+            clip-path: polygon(0 30%, 50% 0, 100% 30%, 100% 70%, 50% 100%, 0 70%);
+        }
+
+        /* 13: No Loss Inlet */
+        .fitting-inlet {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            transform: translateY(-50%);
+            width: 120px;
+            height: 100px;
+        }
+
+        .inlet-bell {
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 50px;
+            height: 120px;
+            background: linear-gradient(90deg, #2a2a2a 0%, #1a1a1a 100%);
+            border: 2px solid #3a3a3a;
+            border-left: none;
+            border-radius: 0 60px 60px 0 / 0 50% 50% 0;
+        }
+
+        .inlet-duct {
+            position: absolute;
+            left: 45px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 75px;
+            height: 80px;
+            background: linear-gradient(180deg, #2a2a2a 0%, #1a1a1a 50%, #0f0f0f 100%);
+            border: 2px solid #3a3a3a;
+            border-left: none;
+            border-radius: 0 4px 4px 0;
+        }
+
+        /* 14: Reducer + Elbow */
+        .fitting-reducer-elbow {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            transform: translateY(-50%);
+            width: 130px;
+            height: 130px;
+        }
+
+        .reducer-h {
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 40px;
+            height: 100px;
+            background: linear-gradient(180deg, #2a2a2a 0%, #1a1a1a 50%, #0f0f0f 100%);
+            border: 2px solid #3a3a3a;
+            border-left: none;
+        }
+
+        .reducer-transition {
+            position: absolute;
+            left: 38px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 25px;
+            height: 100px;
+            background: linear-gradient(180deg, #2a2a2a 0%, #1a1a1a 50%, #0f0f0f 100%);
+            border: 2px solid #3a3a3a;
+            border-left: none;
+            clip-path: polygon(0 10%, 100% 20%, 100% 80%, 0 90%);
+        }
+
+        .reducer-corner {
+            position: absolute;
+            left: 60px;
+            top: 15px;
+            width: 40px;
+            height: 35px;
+            background: linear-gradient(135deg, #2a2a2a 0%, #1a1a1a 100%);
+            border: 2px solid #3a3a3a;
+            border-left: none;
+            border-bottom: none;
+        }
+
+        .reducer-v {
+            position: absolute;
+            right: 0;
+            top: -30px;
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(90deg, #2a2a2a 0%, #1a1a1a 50%, #0f0f0f 100%);
+            border: 2px solid #3a3a3a;
+            border-bottom: none;
+        }
+
+        /* Airflow */
+        .airflow-container {
+            position: absolute;
+            left: 90px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 65%;
+            height: 80px;
+            overflow: hidden;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .airflow-container.visible {
+            opacity: 1;
+        }
+
+        .particle {
+            position: absolute;
+            width: 5px;
+            height: 5px;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 50%;
+            filter: blur(1px);
+            animation: flow 2s linear infinite;
+        }
+
+        @keyframes flow {
+            0% { transform: translateX(0); opacity: 0; }
+            10% { opacity: 0.7; }
+            90% { opacity: 0.7; }
+            100% { transform: translateX(400px); opacity: 0; }
+        }
+
+        .fitting-highlight {
+            position: absolute;
+            right: -20px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 180px;
+            height: 200px;
+            border: 4px solid #e91e8c;
+            border-radius: 50% 60% 55% 45% / 55% 50% 60% 45%;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+            filter: drop-shadow(0 0 10px rgba(233, 30, 140, 0.5));
+        }
+
+        .fitting-highlight.visible {
+            opacity: 1;
+            animation: pulse-highlight 2s ease-in-out infinite, morph 8s ease-in-out infinite;
+        }
+
+        @keyframes pulse-highlight {
+            0%, 100% { opacity: 0.7; filter: drop-shadow(0 0 10px rgba(233, 30, 140, 0.5)); }
+            50% { opacity: 1; filter: drop-shadow(0 0 20px rgba(233, 30, 140, 0.8)); }
+        }
+
+        @keyframes morph {
+            0%, 100% { border-radius: 50% 60% 55% 45% / 55% 50% 60% 45%; }
+            25% { border-radius: 55% 45% 60% 50% / 50% 55% 45% 60%; }
+            50% { border-radius: 45% 55% 50% 60% / 60% 45% 55% 50%; }
+            75% { border-radius: 60% 50% 45% 55% / 45% 60% 50% 55%; }
+        }
+
+        /* Viewport Dropdown Selector (like client's app) */
+        .viewport-dropdown {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            z-index: 50;
+        }
+
+        .viewport-dropdown select {
+            appearance: none;
+            -webkit-appearance: none;
+            background: white;
+            border: none;
+            border-radius: 4px;
+            padding: 12px 40px 12px 16px;
+            font-family: 'Source Sans Pro', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+            min-width: 180px;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .viewport-dropdown::after {
+            content: '';
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 0;
+            height: 0;
+            border-left: 5px solid transparent;
+            border-right: 5px solid transparent;
+            border-top: 6px solid #666;
+            pointer-events: none;
+        }
+
+        .viewport-dropdown select:focus {
+            outline: none;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4), 0 0 0 2px var(--cook-red);
+        }
+
+        /* Fitting Info Overlay */
+        .fitting-info {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(0, 0, 0, 0.85);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 8px 12px;
+        }
+
+        .fitting-info-name {
+            font-family: 'Oswald', sans-serif;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--cook-red);
+            margin-bottom: 2px;
+        }
+
+        .fitting-info-id {
+            font-size: 9px;
+            color: var(--text-muted);
+        }
+
+        /* Graph */
+        .graph-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 10px;
+        }
+
+        .graph-title {
+            font-size: 9px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 6px;
+        }
+
+        .graph-svg {
+            width: 100%;
+            height: 80px;
+        }
+
+        .graph-curve {
+            fill: none;
+            stroke: var(--cook-red);
+            stroke-width: 2;
+        }
+
+        .graph-point {
+            fill: var(--cook-red);
+        }
+
+        .graph-axis {
+            stroke: var(--border-color);
+            stroke-width: 1;
+        }
+
+        /* Scrollbar */
+        .left-panel::-webkit-scrollbar,
+        .right-panel::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .left-panel::-webkit-scrollbar-track,
+        .right-panel::-webkit-scrollbar-track {
+            background: var(--bg-primary);
+        }
+
+        .left-panel::-webkit-scrollbar-thumb,
+        .right-panel::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 2px;
+        }
+
+        /* ============ RESPONSIVE ============ */
+        
+        /* Large screens (1400px+) */
+        @media (min-width: 1400px) {
+            .app-container {
+                grid-template-columns: 320px 1fr 380px;
+            }
+            
+            .data-card-value {
+                font-size: 22px;
+            }
+            
+            .duct-system {
+                max-width: 800px;
+                height: 320px;
+            }
+        }
+
+        /* Medium screens (1024px - 1399px) */
+        @media (max-width: 1399px) and (min-width: 1024px) {
+            .app-container {
+                grid-template-columns: 260px 1fr 320px;
+            }
+            
+            .app-title {
+                display: none;
+            }
+        }
+
+        /* Tablet landscape (768px - 1023px) */
+        @media (max-width: 1023px) and (min-width: 768px) {
+            .app-container {
+                grid-template-columns: 220px 1fr 280px;
+            }
+            
+            .app-title {
+                display: none;
+            }
+            
+            .header {
+                padding: 0 15px;
+            }
+            
+            .left-panel, .right-panel {
+                padding: 10px;
+            }
+            
+            .data-grid {
+                gap: 4px;
+            }
+            
+            .data-card {
+                padding: 6px;
+            }
+            
+            .data-card-value {
+                font-size: 16px;
+            }
+            
+            .fitting-card-icon {
+                width: 30px;
+                height: 30px;
+            }
+            
+            .fitting-card-icon svg {
+                width: 20px;
+                height: 20px;
+            }
+            
+            .duct-system {
+                height: 240px;
+            }
+            
+            .fan-housing {
+                width: 70px;
+                height: 100px;
+            }
+            
+            .fan-blade {
+                width: 50px;
+                height: 50px;
+            }
+            
+            .duct-base {
+                height: 80px;
+            }
+        }
+
+        /* Tablet portrait (600px - 767px) */
+        @media (max-width: 767px) and (min-width: 600px) {
+            .app-container {
+                grid-template-columns: 1fr;
+                grid-template-rows: 50px auto 1fr auto;
+            }
+            
+            .app-title {
+                display: none;
+            }
+            
+            .left-panel {
+                border-right: none;
+                border-bottom: 1px solid var(--border-color);
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
+                max-height: none;
+                overflow: visible;
+            }
+            
+            .right-panel {
+                border-left: none;
+                border-top: 1px solid var(--border-color);
+            }
+            
+            .viewport-main {
+                min-height: 300px;
+            }
+            
+            .fitting-scroll {
+                max-height: 150px;
+            }
+        }
+
+        /* Mobile (< 600px) */
+        @media (max-width: 599px) {
+            .app-container {
+                grid-template-columns: 1fr;
+                grid-template-rows: 50px auto 250px auto;
+            }
+            
+            .header {
+                padding: 0 10px;
+            }
+            
+            .logo-icon {
+                width: 28px;
+                height: 28px;
+            }
+            
+            .logo-text {
+                font-size: 18px;
+            }
+            
+            .app-title {
+                display: none;
+            }
+            
+            .status-badge {
+                padding: 4px 8px;
+            }
+            
+            .status-label {
+                font-size: 9px;
+            }
+            
+            .left-panel {
+                border-right: none;
+                border-bottom: 1px solid var(--border-color);
+                padding: 8px;
+            }
+            
+            .right-panel {
+                border-left: none;
+                border-top: 1px solid var(--border-color);
+                padding: 8px;
+            }
+            
+            .panel-section {
+                margin-bottom: 10px;
+            }
+            
+            .power-btn {
+                padding: 10px;
+                font-size: 12px;
+            }
+            
+            .data-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 4px;
+            }
+            
+            .data-card {
+                padding: 6px;
+            }
+            
+            .data-card-label {
+                font-size: 7px;
+            }
+            
+            .data-card-value {
+                font-size: 14px;
+            }
+            
+            .fitting-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 4px;
+            }
+            
+            .fitting-card {
+                padding: 4px;
+            }
+            
+            .fitting-card-icon {
+                width: 28px;
+                height: 28px;
+            }
+            
+            .fitting-card-icon svg {
+                width: 18px;
+                height: 18px;
+            }
+            
+            .fitting-card-name {
+                font-size: 7px;
+            }
+            
+            .fitting-scroll {
+                max-height: 120px;
+            }
+            
+            .duct-system {
+                height: 200px;
+                max-width: 100%;
+            }
+            
+            .fan-housing {
+                width: 60px;
+                height: 80px;
+            }
+            
+            .fan-blade {
+                width: 40px;
+                height: 40px;
+            }
+            
+            .duct-base {
+                height: 60px;
+            }
+            
+            .fitting-area {
+                width: 100px;
+                height: 100px;
+            }
+            
+            .cost-label {
+                font-size: 9px;
+            }
+            
+            .cost-value {
+                font-size: 12px;
+            }
+            
+            .graph-svg {
+                height: 60px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo-section">
+                <div class="logo">
+                    <div class="logo-icon">
+                        <svg viewBox="0 0 50 50" fill="none">
+                            <circle cx="25" cy="25" r="20" fill="none" stroke="#B31B1B" stroke-width="3"/>
+                            <path d="M25 8 L28 22 L25 25 L22 22 Z" fill="#B31B1B"/>
+                            <path d="M25 42 L22 28 L25 25 L28 28 Z" fill="#B31B1B"/>
+                            <path d="M8 25 L22 22 L25 25 L22 28 Z" fill="#B31B1B"/>
+                            <path d="M42 25 L28 28 L25 25 L28 22 Z" fill="#B31B1B"/>
+                            <circle cx="25" cy="25" r="4" fill="#B31B1B"/>
+                        </svg>
+                    </div>
+                    <span class="logo-text">COOK</span>
+                </div>
+                <span class="app-title">Fan Performance 101 • System Effect</span>
+            </div>
+            <div class="header-status">
+                <div class="status-badge">
+                    <div class="status-dot" id="fanStatusDot"></div>
+                    <span class="status-label" id="fanStatusText">Fan Off</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Left Panel -->
+        <aside class="left-panel">
+            <div class="panel-section">
+                <div class="section-header">
+                    <span class="section-title">Fan Control</span>
+                </div>
+                <button class="power-btn" id="powerBtn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 2v10M18.4 6.6a9 9 0 1 1-12.8 0"/>
+                    </svg>
+                    <span id="powerBtnText">Turn On</span>
+                </button>
+                <div class="slider-box">
+                    <div class="slider-header">
+                        <span class="slider-label">Speed</span>
+                        <span class="slider-value" id="speedValue">50%</span>
+                    </div>
+                    <input type="range" id="speedSlider" min="0" max="100" value="50">
+                    <div class="slider-marks">
+                        <span>0%</span>
+                        <span>50%</span>
+                        <span>100%</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel-section">
+                <div class="section-header">
+                    <span class="section-title">Display</span>
+                </div>
+                <div class="toggle-list">
+                    <div class="toggle-item active" id="toggleData" onclick="toggleDataDisplay()">
+                        <span class="toggle-item-label">Technical Data</span>
+                        <div class="toggle-switch"></div>
+                    </div>
+                    <div class="toggle-item" id="toggleAirflow" onclick="toggleAirflow()">
+                        <span class="toggle-item-label">Airflow</span>
+                        <div class="toggle-switch"></div>
+                    </div>
+                    <div class="toggle-item" id="toggleHighlight" onclick="toggleHighlight()">
+                        <span class="toggle-item-label">Highlight</span>
+                        <div class="toggle-switch"></div>
+                    </div>
+                    <div class="toggle-item active" id="toggleCost" onclick="toggleCostDisplay()">
+                        <span class="toggle-item-label">Costs</span>
+                        <div class="toggle-switch"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel-section">
+                <div class="section-header">
+                    <span class="section-title">Fittings</span>
+                </div>
+                <div class="fitting-scroll">
+                    <div class="fitting-grid" id="fittingGrid"></div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Viewport -->
+        <main class="viewport">
+            <div class="viewport-main">
+                <div class="fitting-info">
+                    <div class="fitting-info-name" id="fittingInfoName">Straight Duct</div>
+                    <div class="fitting-info-id" id="fittingInfoId">Scenario #1</div>
+                </div>
+
+                <!-- Dropdown selector like in client's app -->
+                <div class="viewport-dropdown">
+                    <select id="viewportFittingSelect" onchange="selectFittingFromDropdown(this.value)">
+                        <option value="1">Straight Duct</option>
+                        <option value="2">Square Elbow</option>
+                        <option value="3">Elbow + Vanes</option>
+                        <option value="4">Short Radius</option>
+                        <option value="5">Long Radius</option>
+                        <option value="6">Sq. Throat</option>
+                        <option value="7">Bevel Throat</option>
+                        <option value="8">Double (S)</option>
+                        <option value="9">Double (Z)</option>
+                        <option value="10">Bull Head Tee</option>
+                        <option value="11">Flex Straight</option>
+                        <option value="12">Flex Kinked</option>
+                        <option value="13">No Loss Inlet</option>
+                        <option value="14">Reducer+Elbow</option>
+                    </select>
+                </div>
+
+                <div class="duct-system">
+                    <div class="fan-housing">
+                        <div class="fan-blade" id="fanBlade"></div>
+                        <div class="fan-center"></div>
+                    </div>
+                    <div class="duct-base">
+                        <span class="duct-label">48" Discharge Duct</span>
+                    </div>
+                    <div class="fitting-area" id="fittingArea">
+                        <!-- 1: Straight Duct -->
+                        <div class="fitting-visual active" id="fitVisual-1">
+                            <div class="fitting-straight"></div>
+                        </div>
+                        <!-- 2: Square Elbow -->
+                        <div class="fitting-visual" id="fitVisual-2">
+                            <div class="fitting-elbow">
+                                <div class="elbow-h"></div>
+                                <div class="elbow-corner"></div>
+                                <div class="elbow-v"></div>
+                            </div>
+                        </div>
+                        <!-- 3: Elbow + Vanes -->
+                        <div class="fitting-visual" id="fitVisual-3">
+                            <div class="fitting-elbow">
+                                <div class="elbow-h"></div>
+                                <div class="elbow-corner"></div>
+                                <div class="elbow-v"></div>
+                                <div class="vanes-lines">
+                                    <div class="vane-line"></div>
+                                    <div class="vane-line"></div>
+                                    <div class="vane-line"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- 4: Short Radius -->
+                        <div class="fitting-visual" id="fitVisual-4">
+                            <div class="fitting-elbow">
+                                <div class="elbow-h"></div>
+                                <div class="elbow-corner radius"></div>
+                                <div class="elbow-v"></div>
+                            </div>
+                        </div>
+                        <!-- 5: Long Radius -->
+                        <div class="fitting-visual" id="fitVisual-5">
+                            <div class="fitting-elbow long-radius">
+                                <div class="elbow-h"></div>
+                                <div class="elbow-corner radius-long"></div>
+                                <div class="elbow-v"></div>
+                            </div>
+                        </div>
+                        <!-- 6: Square Throat -->
+                        <div class="fitting-visual" id="fitVisual-6">
+                            <div class="fitting-elbow square-throat">
+                                <div class="elbow-h narrow"></div>
+                                <div class="elbow-corner sharp"></div>
+                                <div class="elbow-v"></div>
+                            </div>
+                        </div>
+                        <!-- 7: Bevel Throat -->
+                        <div class="fitting-visual" id="fitVisual-7">
+                            <div class="fitting-elbow">
+                                <div class="elbow-h"></div>
+                                <div class="elbow-corner bevel"></div>
+                                <div class="elbow-v"></div>
+                            </div>
+                        </div>
+                        <!-- 8: Double Elbow S -->
+                        <div class="fitting-visual" id="fitVisual-8">
+                            <div class="fitting-double-s">
+                                <div class="double-h1"></div>
+                                <div class="double-corner1"></div>
+                                <div class="double-mid"></div>
+                                <div class="double-corner2"></div>
+                                <div class="double-h2"></div>
+                            </div>
+                        </div>
+                        <!-- 9: Double Elbow Z -->
+                        <div class="fitting-visual" id="fitVisual-9">
+                            <div class="fitting-double-z">
+                                <div class="double-h1"></div>
+                                <div class="double-corner1"></div>
+                                <div class="double-v"></div>
+                                <div class="double-corner2-z"></div>
+                                <div class="double-h2"></div>
+                            </div>
+                        </div>
+                        <!-- 10: Bull Head Tee -->
+                        <div class="fitting-visual" id="fitVisual-10">
+                            <div class="fitting-tee">
+                                <div class="tee-main"></div>
+                                <div class="tee-branch-up"></div>
+                                <div class="tee-branch-down"></div>
+                            </div>
+                        </div>
+                        <!-- 11: Flex Straight -->
+                        <div class="fitting-visual" id="fitVisual-11">
+                            <div class="fitting-flex">
+                                <div class="flex-body"></div>
+                            </div>
+                        </div>
+                        <!-- 12: Flex Kinked -->
+                        <div class="fitting-visual" id="fitVisual-12">
+                            <div class="fitting-flex-kinked">
+                                <div class="flex-body-kinked"></div>
+                            </div>
+                        </div>
+                        <!-- 13: No Loss Inlet -->
+                        <div class="fitting-visual" id="fitVisual-13">
+                            <div class="fitting-inlet">
+                                <div class="inlet-bell"></div>
+                                <div class="inlet-duct"></div>
+                            </div>
+                        </div>
+                        <!-- 14: Reducer + Elbow -->
+                        <div class="fitting-visual" id="fitVisual-14">
+                            <div class="fitting-reducer-elbow">
+                                <div class="reducer-h"></div>
+                                <div class="reducer-transition"></div>
+                                <div class="reducer-corner"></div>
+                                <div class="reducer-v"></div>
+                            </div>
+                        </div>
+                        <div class="fitting-highlight" id="fittingHighlight"></div>
+                    </div>
+                    <div class="airflow-container" id="airflowContainer"></div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Right Panel -->
+        <aside class="right-panel">
+            <div class="panel-section" id="dataSection">
+                <div class="section-header">
+                    <span class="section-title">Technical Data</span>
+                </div>
+                <div class="data-grid">
+                    <div class="data-card airflow">
+                        <div class="data-card-label">Airflow</div>
+                        <div><span class="data-card-value" id="valAirflow">1512</span><span class="data-card-unit">CFM</span></div>
+                    </div>
+                    <div class="data-card pressure">
+                        <div class="data-card-label">Pressure</div>
+                        <div><span class="data-card-value" id="valPressure">0.00</span><span class="data-card-unit">in</span></div>
+                    </div>
+                    <div class="data-card velocity">
+                        <div class="data-card-label">Velocity</div>
+                        <div><span class="data-card-value" id="valVelocity">1806</span><span class="data-card-unit">FPM</span></div>
+                    </div>
+                    <div class="data-card rpm">
+                        <div class="data-card-label">RPM</div>
+                        <div><span class="data-card-value" id="valRPM">1574</span></div>
+                    </div>
+                    <div class="data-card bhp">
+                        <div class="data-card-label">BHP</div>
+                        <div><span class="data-card-value" id="valBHP">0.25</span></div>
+                    </div>
+                    <div class="data-card mhp">
+                        <div class="data-card-label">MHP</div>
+                        <div><span class="data-card-value" id="valMHP">0.50</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel-section" id="costSection">
+                <div class="section-header">
+                    <span class="section-title">Operating Costs</span>
+                </div>
+                <div class="cost-box">
+                    <div class="cost-row">
+                        <span class="cost-label">Fitting Cost</span>
+                        <span class="cost-value" id="costFitting">—</span>
+                    </div>
+                    <div class="cost-row">
+                        <span class="cost-label">Power</span>
+                        <span class="cost-value" id="costPower">0.186 kW</span>
+                    </div>
+                    <div class="cost-row">
+                        <span class="cost-label">Annual Cost</span>
+                        <span class="cost-value cost" id="costAnnual">$81.84/yr</span>
+                    </div>
+                    <div class="cost-row">
+                        <span class="cost-label">Savings</span>
+                        <span class="cost-value savings" id="costSavings">—</span>
+                    </div>
+                    <div class="cost-row">
+                        <span class="cost-label">Payback</span>
+                        <span id="costPayback"><span class="payback-badge">Baseline</span></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel-section">
+                <div class="section-header">
+                    <span class="section-title">Performance</span>
+                </div>
+                <div class="graph-box">
+                    <div class="graph-title">Airflow & System Effect</div>
+                    <svg class="graph-svg" viewBox="0 0 300 80">
+                        <line class="graph-axis" x1="25" y1="70" x2="290" y2="70"/>
+                        <line class="graph-axis" x1="25" y1="10" x2="25" y2="70"/>
+                        <path class="graph-curve" d="M25 65 Q100 10 170 18 Q240 26 290 60"/>
+                        <circle class="graph-point" id="graphPoint" cx="170" cy="18" r="4"/>
+                    </svg>
+                </div>
+            </div>
+
+            <div class="panel-section">
+                <div class="section-header">
+                    <span class="section-title">Details</span>
+                </div>
+                <div class="cost-box">
+                    <div class="cost-row">
+                        <span class="cost-label">Type</span>
+                        <span class="cost-value" id="detailType" style="font-size:11px;">Straight Duct</span>
+                    </div>
+                    <div class="cost-row">
+                        <span class="cost-label">Loss</span>
+                        <span class="cost-value" id="detailLoss">Minimal</span>
+                    </div>
+                    <div class="cost-row">
+                        <span class="cost-label">Turbulence</span>
+                        <span class="cost-value" id="detailTurb">None</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <script>
+        // Data
+        const fittings = [
+            { id: 1, name: "Straight Duct", type: "straight", cfm: 1512, esp: 0.00, fpm: 1806, rpm: 1574, bhp: 0.25, mhp: 0.50, cost: 0, power: 0.186, loss: "Minimal", turb: "None" },
+            { id: 2, name: "Square Elbow", type: "elbow", cfm: 1340, esp: 0.30, fpm: 1631, rpm: 1816, bhp: 0.366, mhp: 0.75, cost: 43, power: 0.273, loss: "High", turb: "Severe" },
+            { id: 3, name: "Elbow + Vanes", type: "vanes", cfm: 1460, esp: 0.08, fpm: 1752, rpm: 1620, bhp: 0.29, mhp: 0.50, cost: 59, power: 0.216, loss: "Low", turb: "Minimal" },
+            { id: 4, name: "Short Radius", type: "radius", cfm: 1470, esp: 0.06, fpm: 1752, rpm: 1600, bhp: 0.27, mhp: 0.50, cost: 46, power: 0.201, loss: "Very Low", turb: "Minimal" },
+            { id: 5, name: "Long Radius", type: "radius", cfm: 1490, esp: 0.04, fpm: 1780, rpm: 1590, bhp: 0.26, mhp: 0.50, cost: 65, power: 0.194, loss: "Minimal", turb: "None" },
+            { id: 6, name: "Sq. Throat", type: "elbow", cfm: 1320, esp: 0.35, fpm: 1600, rpm: 1850, bhp: 0.39, mhp: 0.75, cost: 38, power: 0.291, loss: "Very High", turb: "Severe" },
+            { id: 7, name: "Bevel Throat", type: "elbow", cfm: 1400, esp: 0.20, fpm: 1680, rpm: 1720, bhp: 0.32, mhp: 0.50, cost: 52, power: 0.239, loss: "Moderate", turb: "Moderate" },
+            { id: 8, name: "Double (S)", type: "elbow", cfm: 1280, esp: 0.45, fpm: 1550, rpm: 1900, bhp: 0.42, mhp: 0.75, cost: 86, power: 0.313, loss: "Extreme", turb: "Severe" },
+            { id: 9, name: "Double (Z)", type: "elbow", cfm: 1250, esp: 0.50, fpm: 1520, rpm: 1950, bhp: 0.45, mhp: 0.75, cost: 86, power: 0.336, loss: "Extreme", turb: "Severe" },
+            { id: 10, name: "Bull Head Tee", type: "tee", cfm: 1200, esp: 0.55, fpm: 1450, rpm: 2000, bhp: 0.48, mhp: 1.00, cost: 72, power: 0.358, loss: "Extreme", turb: "Very High" },
+            { id: 11, name: "Flex Straight", type: "flex", cfm: 1380, esp: 0.18, fpm: 1660, rpm: 1700, bhp: 0.31, mhp: 0.50, cost: 25, power: 0.231, loss: "Moderate", turb: "Low" },
+            { id: 12, name: "Flex Kinked", type: "flex", cfm: 1150, esp: 0.60, fpm: 1400, rpm: 2050, bhp: 0.52, mhp: 1.00, cost: 25, power: 0.388, loss: "Extreme", turb: "Severe" },
+            { id: 13, name: "No Loss Inlet", type: "inlet", cfm: 1520, esp: 0.00, fpm: 1820, rpm: 1570, bhp: 0.24, mhp: 0.50, cost: 35, power: 0.179, loss: "None", turb: "None" },
+            { id: 14, name: "Reducer+Elbow", type: "elbow", cfm: 1300, esp: 0.40, fpm: 1580, rpm: 1870, bhp: 0.40, mhp: 0.75, cost: 68, power: 0.298, loss: "High", turb: "High" }
+        ];
+
+        const baseline = fittings[0];
+        let fanOn = false, fanSpeed = 50, currentFitting = fittings[0];
+        let showData = true, showAirflow = false, showHighlight = false, showCost = true;
+
+        const fanBlade = document.getElementById('fanBlade');
+        const fanStatusDot = document.getElementById('fanStatusDot');
+        const fanStatusText = document.getElementById('fanStatusText');
+        const powerBtn = document.getElementById('powerBtn');
+        const powerBtnText = document.getElementById('powerBtnText');
+        const speedSlider = document.getElementById('speedSlider');
+        const speedValueEl = document.getElementById('speedValue');
+        const airflowContainer = document.getElementById('airflowContainer');
+        const fittingHighlight = document.getElementById('fittingHighlight');
+        const dataSection = document.getElementById('dataSection');
+        const costSection = document.getElementById('costSection');
+
+        function init() {
+            renderFittingGrid();
+            createParticles();
+            updateDisplay();
+        }
+
+        function renderFittingGrid() {
+            const grid = document.getElementById('fittingGrid');
+            const icons = {
+                straight: '<svg viewBox="0 0 40 40"><rect x="5" y="14" width="30" height="12" rx="2"/></svg>',
+                elbow: '<svg viewBox="0 0 40 40"><path d="M5 16 L20 16 L20 5 L24 5 L24 20 L5 20 Z"/></svg>',
+                vanes: '<svg viewBox="0 0 40 40"><path d="M5 16 L20 16 L20 5 L24 5 L24 20 L5 20 Z"/><line x1="10" y1="18" x2="18" y2="10" stroke="currentColor" stroke-width="1.5"/></svg>',
+                radius: '<svg viewBox="0 0 40 40"><path d="M5 16 L14 16 Q20 16 20 10 L20 5 L24 5 L24 10 Q24 20 14 20 L5 20 Z"/></svg>',
+                tee: '<svg viewBox="0 0 40 40"><rect x="5" y="16" width="30" height="8"/><rect x="16" y="8" width="8" height="24"/></svg>',
+                flex: '<svg viewBox="0 0 40 40"><path d="M5 16 Q12 12 20 16 Q28 20 35 16 L35 24 Q28 20 20 24 Q12 28 5 24 Z"/></svg>',
+                inlet: '<svg viewBox="0 0 40 40"><circle cx="12" cy="20" r="6" fill="none" stroke="currentColor" stroke-width="2"/><rect x="16" y="14" width="19" height="12" rx="2"/></svg>'
+            };
+            grid.innerHTML = fittings.map(f => `
+                <div class="fitting-card ${f.id === 1 ? 'selected' : ''}" data-id="${f.id}" onclick="selectFitting(${f.id})">
+                    <div class="fitting-card-icon">${icons[f.type] || icons.straight}</div>
+                    <div class="fitting-card-name">${f.name}</div>
+                    <div class="fitting-card-id">#${f.id}</div>
+                </div>
+            `).join('');
+        }
+
+        function createParticles() {
+            airflowContainer.innerHTML = '';
+            for (let i = 0; i < 20; i++) {
+                const p = document.createElement('div');
+                p.className = 'particle';
+                p.style.top = `${Math.random() * 70 + 5}px`;
+                p.style.animationDelay = `${Math.random() * 2}s`;
+                p.style.animationDuration = `${2.5 - (fanSpeed / 100) * 1.5}s`;
+                airflowContainer.appendChild(p);
+            }
+        }
+
+        powerBtn.addEventListener('click', () => { fanOn = !fanOn; updateFanState(); });
+        speedSlider.addEventListener('input', (e) => {
+            fanSpeed = parseInt(e.target.value);
+            speedValueEl.textContent = `${fanSpeed}%`;
+            updateFanSpeed();
+            updateDisplay();
+        });
+
+        function updateFanState() {
+            if (fanOn) {
+                fanBlade.classList.add('spinning');
+                fanStatusDot.classList.add('active');
+                fanStatusText.textContent = 'Running';
+                powerBtn.classList.add('active');
+                powerBtnText.textContent = 'Turn Off';
+                if (showAirflow) airflowContainer.classList.add('visible');
+            } else {
+                fanBlade.classList.remove('spinning');
+                fanStatusDot.classList.remove('active');
+                fanStatusText.textContent = 'Fan Off';
+                powerBtn.classList.remove('active');
+                powerBtnText.textContent = 'Turn On';
+                airflowContainer.classList.remove('visible');
+            }
+            updateFanSpeed();
+        }
+
+        function updateFanSpeed() {
+            fanBlade.classList.remove('slow', 'fast');
+            if (fanSpeed < 30) fanBlade.classList.add('slow');
+            else if (fanSpeed > 70) fanBlade.classList.add('fast');
+            createParticles();
+        }
+
+        function toggleDataDisplay() {
+            showData = !showData;
+            document.getElementById('toggleData').classList.toggle('active', showData);
+            dataSection.style.opacity = showData ? 1 : 0.3;
+        }
+
+        function toggleAirflow() {
+            showAirflow = !showAirflow;
+            document.getElementById('toggleAirflow').classList.toggle('active', showAirflow);
+            if (showAirflow && fanOn) airflowContainer.classList.add('visible');
+            else airflowContainer.classList.remove('visible');
+        }
+
+        function toggleHighlight() {
+            showHighlight = !showHighlight;
+            document.getElementById('toggleHighlight').classList.toggle('active', showHighlight);
+            fittingHighlight.classList.toggle('visible', showHighlight);
+        }
+
+        function toggleCostDisplay() {
+            showCost = !showCost;
+            document.getElementById('toggleCost').classList.toggle('active', showCost);
+            costSection.style.opacity = showCost ? 1 : 0.3;
+        }
+
+        function selectFitting(id) {
+            currentFitting = fittings.find(f => f.id === id);
+            document.querySelectorAll('.fitting-card').forEach(c => c.classList.toggle('selected', parseInt(c.dataset.id) === id));
+            document.querySelectorAll('.fitting-visual').forEach(v => v.classList.remove('active'));
+            // Show the corresponding visual for this fitting ID
+            const visualEl = document.getElementById(`fitVisual-${id}`);
+            if (visualEl) {
+                visualEl.classList.add('active');
+            }
+            document.getElementById('fittingInfoName').textContent = currentFitting.name;
+            document.getElementById('fittingInfoId').textContent = `Scenario #${currentFitting.id}`;
+            // Sync viewport dropdown
+            document.getElementById('viewportFittingSelect').value = id;
+            updateDisplay();
+        }
+
+        function selectFittingFromDropdown(id) {
+            selectFitting(parseInt(id));
+        }
+
+        function updateDisplay() {
+            const m = fanSpeed / 50, f = currentFitting;
+            document.getElementById('valAirflow').textContent = Math.round(f.cfm * m);
+            document.getElementById('valPressure').textContent = (f.esp * m).toFixed(2);
+            document.getElementById('valVelocity').textContent = Math.round(f.fpm * m);
+            document.getElementById('valRPM').textContent = Math.round(f.rpm * m);
+            document.getElementById('valBHP').textContent = (f.bhp * m).toFixed(2);
+            document.getElementById('valMHP').textContent = f.mhp.toFixed(2);
+
+            const annual = f.power * 4000 * 0.11, baseAnnual = baseline.power * 4000 * 0.11;
+            const savings = baseAnnual - annual, extra = f.cost - baseline.cost;
+            const payback = extra > 0 && savings > 0 ? extra / savings : 0;
+
+            document.getElementById('costFitting').textContent = f.cost > 0 ? `$${f.cost}` : '—';
+            document.getElementById('costPower').textContent = `${f.power.toFixed(3)} kW`;
+            document.getElementById('costAnnual').textContent = `$${annual.toFixed(2)}/yr`;
+
+            if (f.id === 1) {
+                document.getElementById('costSavings').textContent = '—';
+                document.getElementById('costPayback').innerHTML = '<span class="payback-badge">Baseline</span>';
+            } else if (savings > 0) {
+                document.getElementById('costSavings').textContent = `$${savings.toFixed(2)}/yr`;
+                document.getElementById('costPayback').innerHTML = `<span class="payback-badge">${payback.toFixed(1)} yrs</span>`;
+            } else {
+                document.getElementById('costSavings').textContent = `-$${Math.abs(savings).toFixed(2)}/yr`;
+                document.getElementById('costPayback').innerHTML = '<span class="payback-badge negative">No Payback</span>';
+            }
+
+            document.getElementById('detailType').textContent = f.name;
+            document.getElementById('detailLoss').textContent = f.loss;
+            document.getElementById('detailTurb').textContent = f.turb;
+
+            const x = 25 + (f.cfm / 1600) * 265, y = 65 - (f.esp / 0.6) * 50;
+            document.getElementById('graphPoint').setAttribute('cx', x);
+            document.getElementById('graphPoint').setAttribute('cy', Math.max(12, Math.min(65, y)));
+        }
+
+        init();
+    </script>
+</body>
+</html>
